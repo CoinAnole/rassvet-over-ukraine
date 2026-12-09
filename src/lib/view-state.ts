@@ -52,6 +52,7 @@ const SET_VALUES: readonly PopulationFilter[] = [
   "exp-2024",
   "prod-2026-03",
   "prod-2026-07",
+  "prod-2026-12",
 ];
 
 export function parseSet(v: unknown): PopulationFilter {

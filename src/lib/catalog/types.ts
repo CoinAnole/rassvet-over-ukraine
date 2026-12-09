@@ -14,7 +14,8 @@ export type PopulationFilter =
   | "exp-2023"
   | "exp-2024"
   | "prod-2026-03"
-  | "prod-2026-07";
+  | "prod-2026-07"
+  | "prod-2026-12";
 
 export type ObjectStatus =
   | "climbing"

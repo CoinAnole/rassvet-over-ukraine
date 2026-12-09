@@ -24,6 +24,7 @@ const GROUP_COLORS: Record<string, string> = {
   "exp-2024": "var(--color-accent)",
   "prod-2026-03": "var(--color-status-raised)",
   "prod-2026-07": "var(--color-status-climbing)",
+  "prod-2026-12": "var(--color-status-pending)",
   unassigned: "var(--color-subtle)",
 };
 

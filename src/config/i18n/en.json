@@ -106,7 +106,8 @@
     "exp-2023": "Experimental, Rassvet-1",
     "exp-2024": "Experimental, Rassvet-2",
     "prod-2026-03": "Production Mar 2026",
-    "prod-2026-07": "Production Jul 2026"
+    "prod-2026-07": "Production Jul 2026",
+    "prod-2026-12": "Production Dec 2026"
   },
   "populationHint": "Default is production RASSVET-3 at or above 450 km. Experimental Rassvet-1 and Rassvet-2 are separate choices.",
   "inSet": "{n} in this set",
