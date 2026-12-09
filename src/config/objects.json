@@ -1,5 +1,5 @@
 {
-  "updated": "2026-10-11",
+  "updated": "2026-12-09",
   "raisedAltitudeKm": 450,
   "staleHours": 72,
   "stepSeconds": 30,
@@ -13,6 +13,7 @@
       "https://celestrak.org/NORAD/elements/gp.php?NAME=RASSVET&FORMAT=json",
       "https://celestrak.org/NORAD/elements/gp.php?INTDES=2026-061&FORMAT=json",
       "https://celestrak.org/NORAD/elements/gp.php?INTDES=2026-165&FORMAT=json",
+      "https://celestrak.org/NORAD/elements/gp.php?INTDES=2026-275&FORMAT=json",
       "https://celestrak.org/NORAD/elements/gp.php?INTDES=2024-092&FORMAT=json",
       "https://celestrak.org/NORAD/elements/gp.php?INTDES=2023-091&FORMAT=json"
     ]
@@ -41,6 +42,12 @@
       "kind": "production",
       "launchDate": "2026-07-19",
       "label": { "en": "Production Jul 2026", "uk": "Серійні, лип. 2026", "ru": "Серийные, июль 2026" }
+    },
+    {
+      "id": "prod-2026-12",
+      "kind": "production",
+      "launchDate": "2026-12-03",
+      "label": { "en": "Production Dec 2026", "uk": "Серійні, груд. 2026", "ru": "Серийные, декабрь 2026" }
     },
     {
       "id": "unassigned",
@@ -86,6 +93,22 @@
     { "norad": 100095, "name": "RASSVET-3 29", "catalogName": "RASSVET-3 29", "cospar": "2026-165N", "group": "prod-2026-07" },
     { "norad": 100096, "name": "RASSVET-3 30", "catalogName": "RASSVET-3 30", "cospar": "2026-165P", "group": "prod-2026-07" },
     { "norad": 100097, "name": "RASSVET-3 31", "catalogName": "RASSVET-3 31", "cospar": "2026-165Q", "group": "prod-2026-07" },
-    { "norad": 100098, "name": "RASSVET-3 32", "catalogName": "RASSVET-3 32", "cospar": "2026-165R", "group": "prod-2026-07" }
+    { "norad": 100098, "name": "RASSVET-3 32", "catalogName": "RASSVET-3 32", "cospar": "2026-165R", "group": "prod-2026-07" },
+    { "norad": 101558, "name": "RASSVET-3 33", "catalogName": "RASSVET-3 33", "cospar": "2026-275A", "group": "prod-2026-12" },
+    { "norad": 101559, "name": "RASSVET-3 34", "catalogName": "RASSVET-3 34", "cospar": "2026-275B", "group": "prod-2026-12" },
+    { "norad": 101560, "name": "RASSVET-3 35", "catalogName": "RASSVET-3 35", "cospar": "2026-275C", "group": "prod-2026-12" },
+    { "norad": 101561, "name": "RASSVET-3 36", "catalogName": "RASSVET-3 36", "cospar": "2026-275D", "group": "prod-2026-12" },
+    { "norad": 101562, "name": "RASSVET-3 37", "catalogName": "RASSVET-3 37", "cospar": "2026-275E", "group": "prod-2026-12" },
+    { "norad": 101563, "name": "RASSVET-3 38", "catalogName": "RASSVET-3 38", "cospar": "2026-275F", "group": "prod-2026-12" },
+    { "norad": 101564, "name": "RASSVET-3 39", "catalogName": "RASSVET-3 39", "cospar": "2026-275G", "group": "prod-2026-12" },
+    { "norad": 101565, "name": "RASSVET-3 40", "catalogName": "RASSVET-3 40", "cospar": "2026-275H", "group": "prod-2026-12" },
+    { "norad": 101566, "name": "RASSVET-3 41", "catalogName": "RASSVET-3 41", "cospar": "2026-275J", "group": "prod-2026-12" },
+    { "norad": 101567, "name": "RASSVET-3 42", "catalogName": "RASSVET-3 42", "cospar": "2026-275K", "group": "prod-2026-12" },
+    { "norad": 101568, "name": "RASSVET-3 43", "catalogName": "RASSVET-3 43", "cospar": "2026-275L", "group": "prod-2026-12" },
+    { "norad": 101569, "name": "RASSVET-3 44", "catalogName": "RASSVET-3 44", "cospar": "2026-275M", "group": "prod-2026-12" },
+    { "norad": 101570, "name": "RASSVET-3 45", "catalogName": "RASSVET-3 45", "cospar": "2026-275N", "group": "prod-2026-12" },
+    { "norad": 101571, "name": "RASSVET-3 46", "catalogName": "RASSVET-3 46", "cospar": "2026-275P", "group": "prod-2026-12" },
+    { "norad": 101572, "name": "RASSVET-3 47", "catalogName": "RASSVET-3 47", "cospar": "2026-275Q", "group": "prod-2026-12" },
+    { "norad": 101573, "name": "RASSVET-3 48", "catalogName": "RASSVET-3 48", "cospar": "2026-275R", "group": "prod-2026-12" }
   ]
 }
