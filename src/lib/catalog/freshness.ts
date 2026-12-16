@@ -1,7 +1,7 @@
 import type { CatalogPayload } from "./types.ts";
 
 export type DataFreshness =
-  | { kind: "seed" | "saved"; snapshotDate: string; staleCount: number }
+  | { kind: "seed"; snapshotDate: string; staleCount: number }
   | { kind: "stale"; staleCount: number }
   | { kind: "current" };
 
@@ -29,22 +29,18 @@ export function snapshotDate(fetchedAt: string): string {
 }
 
 /**
- * Catalog-level freshness. A failed live fetch is `saved` or `seed`.
- * The 72-hour line in that banner follows the snapshot's own fetch time.
- * `stale` is a live catalog with at least one on-orbit element set past the gate.
+ * Catalog-level freshness. A missing recorder file is `seed`.
+ * The 72-hour line in that banner follows the snapshot's own date.
+ * `stale` is a recorder catalog with at least one on-orbit element set past the gate.
  */
 export function dataFreshness(catalog: CatalogPayload, now = new Date()): DataFreshness {
   const staleCount = onOrbitStaleCount(catalog);
-  if (catalog.source === "seed" || catalog.source === "saved") {
+  if (catalog.source === "seed") {
     const fetched = Date.parse(catalog.fetchedAt);
     const fetchStale = Number.isFinite(fetched) && now.getTime() - fetched > FETCH_STALE_MS;
-    const label =
-      catalog.source === "saved"
-        ? catalog.fetchedAt.replace("T", " ").replace(/Z$/, "").slice(0, 16)
-        : snapshotDate(catalog.fetchedAt);
     return {
-      kind: catalog.source,
-      snapshotDate: label,
+      kind: "seed",
+      snapshotDate: snapshotDate(catalog.fetchedAt),
       staleCount: fetchStale ? 1 : 0,
     };
   }

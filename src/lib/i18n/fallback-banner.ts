@@ -4,16 +4,9 @@ import { getDict } from "./index.ts";
 
 export function fallbackBannerText(
   lang: Lang,
-  freshness: Extract<DataFreshness, { kind: "seed" | "saved" }>,
+  freshness: Extract<DataFreshness, { kind: "seed" }>,
 ): string {
   const t = getDict(lang).freshness;
-  const template =
-    freshness.kind === "saved"
-      ? freshness.staleCount > 0
-        ? t.savedStale
-        : t.saved
-      : freshness.staleCount > 0
-        ? t.seedStale
-        : t.seed;
+  const template = freshness.staleCount > 0 ? t.seedStale : t.seed;
   return template.replaceAll("{date}", freshness.snapshotDate);
 }

@@ -17,8 +17,8 @@ const CONTENT: Record<Lang, MethodSection[]> = {
     {
       heading: "Data source and refresh",
       paragraphs: [
-        "Orbital data are public general-perturbations (GP) element sets from CelesTrak (JSON GP). Element sets are what catalogs often call TLEs (two-line elements). The server fetches them about every ten minutes and caches the result. If the live fetch fails, the GP snapshot saved by the altitude-history job is used. The server reads that snapshot from Blob storage. If Blob is unconfigured, missing, or unreachable, a dated checked-in snapshot is used. Each fallback is labelled with its fetch time. This site does not invent ephemeris and does not fit custom orbits.",
-        "The user-agent on catalog requests identifies this app as an unofficial geometric coverage tracker. No Space-Track credentials are shipped to the browser.",
+        "Orbital data are public general-perturbations (GP) element sets from CelesTrak (JSON GP). Element sets are what catalogs often call TLEs (two-line elements). A scheduled recorder downloads them and writes data/gp-latest.json to Blob storage. Pages and /api/catalog read that file. They do not call CelesTrak. If Blob is unconfigured, missing, or unreachable, a dated checked-in snapshot is used, and the header says so. This site does not invent ephemeris and does not fit custom orbits.",
+        "The recorder identifies itself to CelesTrak as an unofficial geometric coverage tracker. No Space-Track credentials are shipped to the browser.",
       ],
     },
     {
@@ -80,7 +80,7 @@ const CONTENT: Record<Lang, MethodSection[]> = {
       heading: "Stale element sets",
       paragraphs: [
         "If the newest GP epoch for an object is older than 72 hours, the object is marked stale and still propagated, with a warning. Missing IDs that remain in the curated list but have no element set are marked missing and are omitted from Now / Today / footprints. Decayed IDs on the manual override list (and any object whose perigee is persistently below 150 km) are excluded from coverage.",
-        "A failed live fetch, or any element set past 72 hours, is called out in the header. Today minutes stay on screen, with a short mark when that snapshot or those element sets are what the count uses.",
+        "A missing recorder file, an orbit file older than 12 hours, or any element set past 72 hours is called out in the header. Today minutes stay on screen, with a short mark when that snapshot or those element sets are what the count uses.",
       ],
     },
     {
@@ -88,7 +88,7 @@ const CONTENT: Record<Lang, MethodSection[]> = {
       paragraphs: [
         "The Ukraine page can hold its clock anywhere within 48 hours of wall-clock now. While the clock is held, the live tick pauses. Map positions, who is above the mask, footprints, tracks, the Today tile, city minutes, the next-window countdown, and the pass list are recomputed at that instant. “Today” is the held clock’s calendar day in the timezone you picked (Kyiv, UTC, or Moscow). The pass list is the 36 hours after the held clock, not the next 36 hours from wall-clock now.",
         "The scrubber shades the union of geometric line-of-sight windows across the whole ±48 hours. Those bands are sampled every 60 seconds so the strip can be recomputed without following the one-second tick; the pass list stays on a 30-second step. Choosing a band holds the clock at that window’s acquisition, not at peak elevation.",
-        "The elements are still the latest public GP from CelesTrak, not an archived historical set. Geometric line-of-sight is propagated from those elements to the selected instant. Accuracy degrades away from the element epoch. Climbing or maneuvering objects can look wrong in the past or the future, because an orbit raise is not replayed.",
+        "The elements are the latest recorder copy of the public GP, not an archived historical set. Geometric line-of-sight is propagated from those elements to the selected instant. Accuracy degrades away from the element epoch. Climbing or maneuvering objects can look wrong in the past or the future, because an orbit raise is not replayed.",
       ],
     },
   ],
@@ -96,8 +96,8 @@ const CONTENT: Record<Lang, MethodSection[]> = {
     {
       heading: "Джерело даних і оновлення",
       paragraphs: [
-        "Орбітальні дані — публічні набори елементів загальних збурень (GP) з CelesTrak (JSON GP). Набори елементів — це те, що в каталогах часто називають TLE (дворядкові елементи). Сервер запитує їх приблизно кожні десять хвилин і кешує результат. Якщо живе завантаження не вдається, використовується знімок GP, збережений завданням історії висоти. Сервер читає цей знімок зі сховища Blob. Якщо Blob не налаштовано, файла немає або сховище недоступне, використовується датований вбудований знімок. Кожен запасний варіант позначено часом його завантаження. Сайт не вигадує ефемериди і не підганяє власні орбіти.",
-        "User-agent запитів до каталогу називає цей застосунок неофіційним трекером геометричного покриття. Облікові дані Space-Track у браузер не потрапляють.",
+        "Орбітальні дані — публічні набори елементів загальних збурень (GP) з CelesTrak (JSON GP). Набори елементів — це те, що в каталогах часто називають TLE (дворядкові елементи). Записувач за розкладом завантажує їх і пише data/gp-latest.json у сховище Blob. Сторінки та /api/catalog читають цей файл і не звертаються до CelesTrak. Якщо Blob не налаштовано, файла немає або сховище недоступне, використовується датований вбудований знімок, і шапка про це каже. Сайт не вигадує ефемериди і не підганяє власні орбіти.",
+        "Записувач називає себе CelesTrak неофіційним трекером геометричного покриття. Облікові дані Space-Track у браузер не потрапляють.",
       ],
     },
     {
@@ -159,7 +159,7 @@ const CONTENT: Record<Lang, MethodSection[]> = {
       heading: "Застарілі набори елементів",
       paragraphs: [
         "Якщо найновіша епоха GP для об’єкта старіша за 72 години, об’єкт позначається як застарілий і все одно прогнозується, з попередженням. Ідентифікатори з курованого списку без набору елементів позначаються як відсутні й не входять у «Зараз» / «Сьогодні» / контури. Зійшлі ідентифікатори з ручного списку (і будь-який об’єкт із перигеєм нижче 150 км) з покриття виключені.",
-        "Невдале живе завантаження або набір елементів старший за 72 години позначено в шапці. Хвилини «Сьогодні» лишаються на екрані, з короткою позначкою, якщо лік узято з того знімка чи з тих наборів.",
+        "Відсутній файл записувача, файл орбіт старший за 12 годин або набір елементів старший за 72 години позначено в шапці. Хвилини «Сьогодні» лишаються на екрані, з короткою позначкою, якщо лік узято з того знімка чи з тих наборів.",
       ],
     },
     {
@@ -167,7 +167,7 @@ const CONTENT: Record<Lang, MethodSection[]> = {
       paragraphs: [
         "Сторінка «Україна» може утримати годинник будь-де в межах 48 годин від стінного зараз. Поки годинник утримано, живий секундний хід зупинено. Позиції на карті, хто вище маски, контури, треки, плитка «Сьогодні», міські хвилини, відлік до наступного вікна і список проходжень перераховуються на цей момент. «Сьогодні» — календарний день утриманого годинника в обраному поясі (Київ, UTC або Москва). Список проходжень — 36 годин після утриманого годинника, а не наступні 36 годин від стінного зараз.",
         "На шкалі годинника зафарбовано об’єднання вікон геометричної прямої видимості на всі ±48 годин. Ці смуги дискретизовано кожні 60 секунд, щоб смуга перераховувалась без секундного ходу; список проходжень лишається з кроком 30 секунд. Вибір смуги утримує годинник на заході цього вікна, а не на максимумі кута місця.",
-        "Елементи й далі є найновішим публічним GP з CelesTrak, а не архівним історичним набором. Геометричну пряму видимість прогнозовано з цих елементів на вибраний момент. Точність падає далі від епохи елементів. Апарати, що піднімаються чи маневрують, можуть виглядати хибно в минулому чи майбутньому, бо підйом орбіти не відтворюється.",
+        "Елементи — це найновіша копія публічного GP у записувача, а не архівний історичний набір. Геометричну пряму видимість прогнозовано з цих елементів на вибраний момент. Точність падає далі від епохи елементів. Апарати, що піднімаються чи маневрують, можуть виглядати хибно в минулому чи майбутньому, бо підйом орбіти не відтворюється.",
       ],
     },
   ],
@@ -175,8 +175,8 @@ const CONTENT: Record<Lang, MethodSection[]> = {
     {
       heading: "Источник данных и обновление",
       paragraphs: [
-        "Орбитальные данные — публичные наборы элементов общих возмущений (GP) с CelesTrak (JSON GP). Наборы элементов — это то, что в каталогах часто называют TLE (двухстрочные элементы). Сервер запрашивает их примерно каждые десять минут и кэширует результат. Если живая загрузка не удаётся, используется снимок GP, сохранённый задачей истории высоты. Сервер читает этот снимок из хранилища Blob. Если Blob не настроен, файла нет или хранилище недоступно, используется датированный встроенный снимок. Каждый запасной вариант обозначен временем его загрузки. Сайт не выдумывает эфемериды и не подгоняет собственные орбиты.",
-        "User-agent запросов к каталогу называет это приложение неофициальным трекером геометрического покрытия. Учётные данные Space-Track в браузер не попадают.",
+        "Орбитальные данные — публичные наборы элементов общих возмущений (GP) с CelesTrak (JSON GP). Наборы элементов — это то, что в каталогах часто называют TLE (двухстрочные элементы). Запись по расписанию скачивает их и пишет data/gp-latest.json в хранилище Blob. Страницы и /api/catalog читают этот файл и не обращаются к CelesTrak. Если Blob не настроен, файла нет или хранилище недоступно, используется датированный встроенный снимок, и шапка об этом говорит. Сайт не выдумывает эфемериды и не подгоняет собственные орбиты.",
+        "Запись называет себя CelesTrak неофициальным трекером геометрического покрытия. Учётные данные Space-Track в браузер не попадают.",
       ],
     },
     {
@@ -238,7 +238,7 @@ const CONTENT: Record<Lang, MethodSection[]> = {
       heading: "Устаревшие наборы элементов",
       paragraphs: [
         "Если новейшая эпоха GP для объекта старше 72 часов, объект помечается как устаревший и всё равно прогнозируется, с предупреждением. Идентификаторы из курируемого списка без набора элементов помечаются как отсутствующие и не входят в «Сейчас» / «Сегодня» / контуры. Сошедшие идентификаторы из ручного списка (и любой объект с перигеем ниже 150 км) из покрытия исключены.",
-        "Неудавшаяся живая загрузка или набор элементов старше 72 часов отмечены в шапке. Минуты «Сегодня» остаются на экране, с короткой пометкой, если счёт взят из того снимка или из тех наборов.",
+        "Отсутствующий файл записи, файл орбит старше 12 часов или набор элементов старше 72 часов отмечены в шапке. Минуты «Сегодня» остаются на экране, с короткой пометкой, если счёт взят из того снимка или из тех наборов.",
       ],
     },
     {
@@ -246,7 +246,7 @@ const CONTENT: Record<Lang, MethodSection[]> = {
       paragraphs: [
         "Страница «Украина» может удержать часы в любой точке в пределах 48 часов от стенного сейчас. Пока часы удержаны, живой секундный ход остановлен. Позиции на карте, кто выше маски, контуры, треки, плитка «Сегодня», городские минуты, отсчёт до следующего окна и список прохождений пересчитываются на этот момент. «Сегодня» — календарный день удержанных часов в выбранном поясе (Киев, UTC или Москва). Список прохождений — 36 часов после удержанных часов, а не следующие 36 часов от стенного сейчас.",
         "На шкале часов закрашено объединение окон геометрической прямой видимости на все ±48 часов. Эти полосы дискретизированы каждые 60 секунд, чтобы шкала пересчитывалась без секундного хода; список прохождений остаётся с шагом 30 секунд. Выбор полосы удерживает часы на захвате этого окна, а не на максимуме угла места.",
-        "Элементы по-прежнему новейший публичный GP с CelesTrak, а не архивный исторический набор. Геометрическая прямая видимость прогнозируется из этих элементов на выбранный момент. Точность падает дальше от эпохи элементов. Аппараты, которые поднимаются или маневрируют, могут выглядеть неверно в прошлом или будущем, потому что подъём орбиты не воспроизводится.",
+        "Элементы — это новейшая копия публичного GP у записи, а не архивный исторический набор. Геометрическая прямая видимость прогнозируется из этих элементов на выбранный момент. Точность падает дальше от эпохи элементов. Аппараты, которые поднимаются или маневрируют, могут выглядеть неверно в прошлом или будущем, потому что подъём орбиты не воспроизводится.",
       ],
     },
   ],

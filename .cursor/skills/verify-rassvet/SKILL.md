@@ -42,25 +42,25 @@ Teardown is `cleanup` below. Do not start this server with `npm run dev`; that b
 .cursor/skills/verify-rassvet/scripts/verify-rassvet.mjs doctor
 ```
 
-Run this first whenever the page looks wrong. Exit 0 JSON means the recorded pid is alive, its command line is the `vite dev --port <port>` process this harness spawned, `GET /` is HTTP 200 and contains `Rassvet over Ukraine`, and `GET /api/catalog` is JSON with `source` of `live`, `saved`, or `seed`.
+Run this first whenever the page looks wrong. Exit 0 JSON means the recorded pid is alive, its command line is the `vite dev --port <port>` process this harness spawned, `GET /` is HTTP 200 and contains `Rassvet over Ukraine`, and `GET /api/catalog` is JSON with `source` of `blob` or `seed`.
 
 `catalog` in that JSON is the read to trust:
 
-- `source`: `live` (a GP response was parsed), `saved` (live fetch failed; `gp-latest.json` from Blob is in use), or `seed` (Blob had no GP snapshot; `src/data/catalog-seed.json` is in use). The banner says `saved snapshot` or `checked-in snapshot`.
-- `fetchedAt`: element-set fetch time. The seed snapshot is dated `2026-09-20T12:32:36Z`.
+- `source`: `blob` (`gp-latest.json` from Blob is in use) or `seed` (Blob had no usable GP file; `src/data/catalog-seed.json` is in use). The header says `Orbits updated` or `Checked-in snapshot`.
+- `fetchedAt`: when the recorder wrote the GP file, or the checked-in snapshot date. The seed snapshot is dated `2026-09-20T12:32:36Z`. `gpFetchedAt` is that recorder time, or null on the seed.
 - `objectCount`, `staleOnOrbit` (raised, climbing, not climbing, and rate pending), `warning`.
-- Top-level `gpFixture`: `stale-in-set`, `stale-outside-set`, or null. A fixture launch still reports `source: live`, because the app parsed GP JSON. Say so in the proof notes. It is not a CelesTrak round trip.
+- Top-level `gpFixture`: `stale-in-set`, `stale-outside-set`, or null. A fixture launch reports `source: blob`, because the hook serves `gp-latest.json`. Say so in the proof notes. It is not a CelesTrak round trip.
 
 Do not add a test-only catalog endpoint. Do not block CelesTrak to force the seed path. If `source` is `seed`, keep driving; the seed banner is the real fallback, and the proof notes must say so. `npm run verify:catalog` queries CelesTrak for NORAD identity and is not a substitute for this doctor.
 
 ## GP fixture
 
-`loadCatalog` fetches `https://celestrak.org/NORAD/elements/gp.php` from the Vite process. Playwright's `page.route` never sees that request. With `--gp-fixture`, the harness does both of these, and neither changes app code:
+`loadCatalog` reads Blob `gp-latest.json` from the Vite process. Playwright's `page.route` never sees that request. With `--gp-fixture`, the harness does both of these, and neither changes app code:
 
 - Registers a Playwright route on `**/*celestrak.org/**` for the browser context, fulfilling it with the fixture, so a page request cannot reach CelesTrak during the drive.
-- Starts the dev server with `node --import .cursor/skills/verify-rassvet/scripts/gp-fetch-hook.mjs`. That hook is what `loadCatalog` hits. The body is `.run/gp-fixture.json`, built by `gp-fixture.mjs` from the checked-in snapshot with epochs shifted. The plan is `.run/gp-fixture-plan.json`.
+- Starts the dev server with `node --import .cursor/skills/verify-rassvet/scripts/gp-fetch-hook.mjs`. That hook is what `loadCatalog` hits for `gp-latest.json`. The body is `.run/gp-fixture.json`, built by `gp-fixture.mjs` from the checked-in snapshot with epochs shifted, wrapped as a recorder document. The plan is `.run/gp-fixture-plan.json`.
 
-A fixture run is opt-in. A plain `launch` still calls CelesTrak and falls back to the snapshot if that fails.
+A fixture run is opt-in. A plain `launch` reads Blob and falls back to the checked-in snapshot if that fails. It does not call CelesTrak.
 
 A `--gp-fixture` launch also writes `.run/altitude-history.json` and the same hook serves it for any `altitude-history.json` request. The body is a 48-hour line for RASSVET-3 11 (NORAD 68370) at +2.6 km/day, so Constellation can show that rate. It is not the live Blob store and not a CelesTrak history. The fixture launch sets `BLOB_PUBLIC_BASE_URL` so the app fetches a public Blob URL and the hook can replace that response. A plain launch reads the public Blob URL when `BLOB_STORE_ID`, `BLOB_PUBLIC_BASE_URL`, or `BLOB_READ_WRITE_TOKEN` is set, and otherwise has no altitude log.
 

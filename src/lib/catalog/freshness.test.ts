@@ -47,37 +47,24 @@ describe("data freshness", () => {
     if (freshness.kind !== "seed") return;
     assert.equal(freshness.snapshotDate, "2026-09-20");
     assert.equal(freshness.staleCount, 0);
+    assert.match(fallbackBannerText("en", freshness), /recorder orbit file was unavailable/);
+    assert.match(fallbackBannerText("en", freshness), /2026-09-20/);
     const later = dataFreshness(catalog, new Date("2026-09-24T12:00:00Z"));
     assert.equal(later.kind, "seed");
     if (later.kind !== "seed") return;
     assert.equal(later.staleCount, 1);
   });
 
-  it("bases the saved-snapshot banner on that file's fetch time", () => {
+  it("treats a recorder catalog as current when its on-orbit epochs are inside 72 hours", () => {
     const catalog = buildCatalog({
       omms: indexOmms([omm("2026-10-26T06:00:00.000000")]),
       fetchedAt: "2026-10-26T18:00:00.000Z",
-      source: "saved",
+      source: "blob",
       warning: null,
       now: new Date("2026-10-27T12:00:00Z"),
     });
-    const fresh = dataFreshness(catalog, new Date("2026-10-27T12:00:00Z"));
-    assert.equal(fresh.kind, "saved");
-    if (fresh.kind !== "saved") return;
-    assert.equal(fresh.snapshotDate, "2026-10-26 18:00");
-    assert.equal(fresh.staleCount, 0);
-    assert.match(fallbackBannerText("en", fresh), /saved snapshot from 2026-10-26 18:00/);
-    assert.equal(/older than 72 hours/.test(fallbackBannerText("en", fresh)), false);
-    assert.match(fallbackBannerText("uk", fresh), /збережений знімок від 2026-10-26 18:00/);
-    assert.match(fallbackBannerText("ru", fresh), /сохранённый снимок от 2026-10-26 18:00/);
-
-    const old = dataFreshness(catalog, new Date("2026-10-30T18:00:00Z"));
-    assert.equal(old.kind, "saved");
-    if (old.kind !== "saved") return;
-    assert.equal(old.staleCount, 1);
-    assert.match(fallbackBannerText("en", old), /saved snapshot from 2026-10-26 18:00 is older than 72 hours/);
-    assert.match(fallbackBannerText("uk", old), /Збережений знімок від 2026-10-26 18:00 старіший за 72 години/);
-    assert.match(fallbackBannerText("ru", old), /Сохранённый снимок от 2026-10-26 18:00 старше 72 часов/);
+    assert.equal(catalog.gpFetchedAt, "2026-10-26T18:00:00.000Z");
+    assert.equal(dataFreshness(catalog, new Date("2026-10-27T12:00:00Z")).kind, "current");
   });
 
   it("ignores a history epoch on an object that is not being propagated", () => {
@@ -106,7 +93,7 @@ describe("data freshness", () => {
     const catalog = buildCatalog({
       omms: indexOmms([omm("2026-09-17T04:00:00.000000")]),
       fetchedAt: now.toISOString(),
-      source: "live",
+      source: "blob",
       warning: null,
       now,
     });
@@ -114,11 +101,11 @@ describe("data freshness", () => {
     assert.equal(freshness.kind, "stale");
   });
 
-  it("stays current when the live epoch is inside 72 hours", () => {
+  it("stays current when the recorder epoch is inside 72 hours", () => {
     const catalog = buildCatalog({
       omms: indexOmms([omm("2026-09-20T06:00:00.000000")]),
       fetchedAt: now.toISOString(),
-      source: "live",
+      source: "blob",
       warning: null,
       now,
     });

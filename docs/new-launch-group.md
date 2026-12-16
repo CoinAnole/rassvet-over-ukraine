@@ -30,7 +30,7 @@ COSPAR piece letters skip I and O. Sixteen pieces run A–R, not A–P.
 ## 1. Identify the batch
 
 - [ ] Find the international designator (`YYYY-NNN`) and the launch date from a public source you can cite in the PR (CelesTrak GP `OBJECT_ID`, or CelesTrak SATCAT `LAUNCH_DATE`).
-- [ ] Fetch GP the same way the site does. The queries live in `objects.json` under `celestrak.queries`:
+- [ ] Fetch GP the same way the recorder does. Pages read Blob `gp-latest.json` and do not call CelesTrak. The queries live in `objects.json` under `celestrak.queries`:
   - `https://celestrak.org/NORAD/elements/gp.php?NAME=RASSVET&FORMAT=json`
   - `https://celestrak.org/NORAD/elements/gp.php?INTDES=YYYY-NNN&FORMAT=json`
 - [ ] Run `npm run verify:catalog`. The **Unexpected RASSVET names** section is the candidate list. A name containing `RASSVET` or `Рассвет` that is not already in `objects` is the new batch.

@@ -109,7 +109,10 @@ export type RemoteFileSource = "blob" | "snapshot";
 
 export type CatalogPayload = {
   fetchedAt: string;
-  source: "live" | "saved" | "seed";
+  /** `blob` is the recorder's gp-latest.json. `seed` is the checked-in snapshot. */
+  source: "blob" | "seed";
+  /** When the recorder wrote the GP file. Null on the checked-in snapshot. */
+  gpFetchedAt: string | null;
   /** Altitude-history copy used for this response. */
   historySource: RemoteFileSource;
   /** Same chain for reentries and the saved GP file. */

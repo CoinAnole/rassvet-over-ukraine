@@ -20,7 +20,7 @@ The Ukraine page defaults to raised production RASSVET-3. Experimental Rassvet-1
 
 Preconditions:
 
-- Doctor reports the verification origin and a catalog source of `live` or `seed`. Record which one. Counts below are the live catalog on 2026-10-11. If `source` is `seed`, record the on-screen count and do not treat a mismatch with 26 as a failure of the control.
+- Doctor reports the verification origin and a catalog source of `blob` or `seed`. Record which one. Counts below are the recorder catalog. If `source` is `seed`, record the on-screen count and do not treat a mismatch with the recorder count as a failure of the control.
 - English profile.
 
 - **Default set.** Run `.cursor/skills/verify-rassvet/scripts/verify-rassvet.mjs browser open /`. Run `.cursor/skills/verify-rassvet/scripts/verify-rassvet.mjs browser expect --role combobox --name "Population"`. The selected option is Raised production. Run `.cursor/skills/verify-rassvet/scripts/verify-rassvet.mjs browser expect --text "26 in this set"` when the catalog source is live. The URL has no `set` parameter. Run `.cursor/skills/verify-rassvet/scripts/verify-rassvet.mjs browser expect --text "Experimental Rassvet-1 and Rassvet-2 are separate choices."`.

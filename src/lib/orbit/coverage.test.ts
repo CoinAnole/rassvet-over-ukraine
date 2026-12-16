@@ -207,7 +207,7 @@ describe("production default and rate pending", () => {
     return buildCatalog({
       omms: indexOmms(rows),
       fetchedAt: "2026-10-11T12:00:00Z",
-      source: "live",
+      source: "blob",
       warning: null,
       now: new Date("2026-10-11T12:00:00Z"),
     });
