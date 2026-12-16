@@ -5,70 +5,84 @@ import { parseHistoryDocument } from "./altitude-history.mjs";
 import { BLOB_PATH, readBlobJson } from "./blob-data.mjs";
 import { parseReentryDocument } from "./reentries.mjs";
 import { parseGpLatest } from "./gp-latest.mjs";
-import { loadRemoteJson } from "./remote-json.mjs";
 import { chooseCatalogElements } from "./gp-source.ts";
 import { getObjectsConfig, buildCatalog, indexOmms } from "./build.ts";
 import type { CatalogPayload } from "./types.ts";
 
 type Cache = { at: number; payload: CatalogPayload };
 let cache: Cache | null = null;
-const CACHE_MS = 10 * 60 * 1000;
-const FETCH_TIMEOUT_MS = 8000;
+/** Recorder writes at most every few hours. Don't hold a fallback. */
+const MEMORY_CACHE_MS = 5 * 60 * 1000;
+/** CelesTrak publishes about every two hours. Warn when the file is much older. */
+export const GP_FILE_STALE_MS = 12 * 60 * 60 * 1000;
 
 const seedOmms = indexOmms((seed as { objects: unknown[] }).objects);
 const seedFetchedAt = (seed as { fetched_at: string }).fetched_at;
 
-async function fetchJson(url: string, userAgent: string): Promise<unknown[] | null> {
-  const ctrl = new AbortController();
-  const timer = setTimeout(() => ctrl.abort(), FETCH_TIMEOUT_MS);
-  try {
-    const res = await fetch(url, {
-      signal: ctrl.signal,
-      headers: {
-        "User-Agent": userAgent,
-        Accept: "application/json",
-      },
-    });
-    if (!res.ok) return null;
-    const data = await res.json();
-    return Array.isArray(data) ? data : null;
-  } catch {
-    return null;
-  } finally {
-    clearTimeout(timer);
-  }
-}
-
 type CatalogDeps = {
   readBlob?: typeof readBlobJson;
-  fetchGp?: (url: string, userAgent: string) => Promise<unknown[] | null>;
 };
 
+export function catalogCacheControl(source: CatalogPayload["source"]): string {
+  if (source === "blob") {
+    return "public, max-age=60, s-maxage=300, stale-while-revalidate=3600";
+  }
+  return "public, max-age=0, s-maxage=60";
+}
+
+function blobFailure(pathname: string, reason: string, error?: string): void {
+  const detail = error ? `${reason}: ${error}` : reason;
+  console.error(`Blob read of ${pathname} failed (${detail}).`);
+}
+
 export async function loadCatalog(now = new Date(), deps?: CatalogDeps): Promise<CatalogPayload> {
-  if (!deps && cache && now.getTime() - cache.at < CACHE_MS) return cache.payload;
+  if (!deps && cache && now.getTime() - cache.at < MEMORY_CACHE_MS) return cache.payload;
   const cfg = getObjectsConfig();
   const wanted = new Set(cfg.objects.map((o) => o.norad));
-  const fetchGp = deps?.fetchGp ?? fetchJson;
-  const remote = (pathname: string) =>
-    loadRemoteJson({
-      pathname,
-      readBlob: deps?.readBlob,
-    });
+  const readBlob = deps?.readBlob ?? readBlobJson;
+  const remote = async (pathname: string) => {
+    const blob = await readBlob(pathname);
+    if (!blob.ok && blob.reason === "unreachable") blobFailure(pathname, blob.reason, blob.error);
+    if (blob.ok) return { data: blob.data, source: "blob" as const };
+    return { data: null, source: "snapshot" as const };
+  };
 
-  const [results, history, reentries, gpLatest] = await Promise.all([
-    Promise.all(cfg.celestrak.queries.map((url) => fetchGp(url, cfg.userAgent))),
+  const [history, reentries, gpRead] = await Promise.all([
     remote(BLOB_PATH.altitudeHistory),
     remote(BLOB_PATH.reentries),
-    remote(BLOB_PATH.gpLatest),
+    readBlob(BLOB_PATH.gpLatest),
   ]);
+
+  let saved: { fetchedAt: string; objects: unknown[] } | null = null;
+  if (!gpRead.ok) {
+    blobFailure(BLOB_PATH.gpLatest, gpRead.reason, gpRead.error);
+  } else {
+    saved = parseGpLatest(gpRead.data);
+    if (!saved) console.error(`Blob ${BLOB_PATH.gpLatest} was not a usable GP document.`);
+  }
+
   const chosen = chooseCatalogElements({
     wanted,
     seedOmms,
     seedFetchedAt,
-    liveLists: results,
-    saved: parseGpLatest(gpLatest.data),
-    now,
+    saved,
   });
+  if (saved && chosen.source === "seed") {
+    console.error(`Blob ${BLOB_PATH.gpLatest} contained no catalogued objects.`);
+  }
+
+  const recordedAt = Date.parse(chosen.fetchedAt);
+  const fileStale =
+    chosen.source === "blob" &&
+    Number.isFinite(recordedAt) &&
+    now.getTime() - recordedAt > GP_FILE_STALE_MS;
+  const warning =
+    chosen.source === "seed"
+      ? "Recorder orbit file was unavailable. Showing the checked-in public GP snapshot."
+      : fileStale
+        ? `Orbit file is older than 12 hours (recorded ${chosen.fetchedAt}).`
+        : null;
+
   const historyRows = parseHistoryDocument(history.data);
   const payload = applyReentries(
     applyClimbRates(
@@ -76,12 +90,7 @@ export async function loadCatalog(now = new Date(), deps?: CatalogDeps): Promise
         omms: chosen.omms,
         fetchedAt: chosen.fetchedAt,
         source: chosen.source,
-        warning:
-          chosen.source === "live"
-            ? null
-            : chosen.source === "saved"
-              ? "Live catalog fetch failed; using the saved GP snapshot."
-              : "Live catalog fetch failed; using a checked-in public GP snapshot from 2026-09-20.",
+        warning,
         now,
       }),
       historyRows,
@@ -90,18 +99,14 @@ export async function loadCatalog(now = new Date(), deps?: CatalogDeps): Promise
     historyRows,
   );
 
-  if (chosen.source === "live" && payload.missingKnownIds.length > 0) {
-    payload.warning = `Known NORAD IDs missing from the public catalog: ${payload.missingKnownIds.join(", ")}.`;
-  }
-
   payload.historySource = history.source;
   payload.sources = {
     history: history.source,
     reentries: reentries.source,
-    gpLatest: gpLatest.source,
+    gpLatest: gpRead.ok ? "blob" : "snapshot",
   };
 
-  if (!deps) cache = { at: now.getTime(), payload };
+  if (!deps && payload.source === "blob") cache = { at: now.getTime(), payload };
   return payload;
 }
 

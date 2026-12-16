@@ -36,15 +36,15 @@ Do not hardcode on-orbit counts in the UI. Counts are derived from the catalog p
 
 ## Data
 
-- Source: CelesTrak public GP JSON.
-- If that fetch fails: public Blob `data/gp-latest.json`, then `src/data/catalog-seed.json` (snapshot dated in-file).
-- User-Agent: `RassvetOverUkraine/0.1 (unofficial geometric coverage tracker)`.
+- Pages and `GET /api/catalog` read the recorder's public Blob file `data/gp-latest.json`. They do not call CelesTrak.
+- If that file is missing or unreachable: `src/data/catalog-seed.json` (snapshot dated in-file).
+- The recorder still downloads CelesTrak. Its User-Agent is `RassvetOverUkraine/0.1 (unofficial geometric coverage tracker)`.
 
 ## Altitude history
 
 `GET /api/record-altitudes` records history on a schedule into Vercel Blob. It requires `Authorization: Bearer` matching `CRON_SECRET`. `npm run record:altitudes` runs the same job (`node scripts/record-altitude-history.mjs --blob`). The script needs `BLOB_READ_WRITE_TOKEN`. The route also checks `CRON_SECRET`. It reads the prior history and reentries from the public Blob pathnames, merges, and writes them back. Each run fetches the Rassvet GP JSON from CelesTrak, appends `{norad, name, epoch, alt_km}` to `data/altitude-history.json`, and drops epochs older than 60 days. It asks CelesTrak for the RASSVET name query and for each experimental launch query already listed in `celestrak.queries`. Rows are kept only for NORADs in the catalog, under the display name. It asks SATCAT about a tracked object that is missing from those responses, whose epoch is more than 72 hours behind the newest one, or that already has a reentry record. `data/gp-latest.json` is written only when every GP query succeeded. A retryable GP failure waits 15 seconds, then 30 seconds, across three attempts of 20 seconds. If those retries are exhausted, the run exits 1 immediately and does not call the remaining GP queries, SATCAT, or write the files. A 403 is not retried and does not abort the remaining queries. A feed with no new epochs exits 0. Objects named RASSVET that are not in `objects.json` are a warning, and the count is printed as `unlisted_rassvet`.
 
-The site reads those public Blob files on the same ten-minute cache. If Blob is unconfigured, missing, or unreachable, element sets fall back to the checked-in snapshot and altitude history is absent. A missing history file, a window that is too short, or a newest epoch more than three days behind the newest epoch in the catalog leaves that rate unknown. Under 450 km the status is then rate pending, which is not counted as climbing, unless the object is reentering: no decay date, that same stale epoch, and a last altitude under 250 km or a decaying rate. `reentries.json` holds SATCAT-confirmed decays. A later run drops a record when SATCAT no longer reports that decay, or when a GP epoch falls on a later UTC day than the decay date.
+The site reads those public Blob files. A usable `gp-latest.json` is cached in memory for five minutes and on the CDN for five minutes (`s-maxage=300`, `stale-while-revalidate=3600`). A fallback to the checked-in snapshot is not cached that long. If Blob is unconfigured, missing, or unreachable, element sets fall back to the checked-in snapshot and altitude history is absent. An orbit file older than 12 hours sets a warning. A missing history file, a window that is too short, or a newest epoch more than three days behind the newest epoch in the catalog leaves that rate unknown. Under 450 km the status is then rate pending, which is not counted as climbing, unless the object is reentering: no decay date, that same stale epoch, and a last altitude under 250 km or a decaying rate. `reentries.json` holds SATCAT-confirmed decays. A later run drops a record when SATCAT no longer reports that decay, or when a GP epoch falls on a later UTC day than the decay date.
 
 ## Pass list vs Today tile
 

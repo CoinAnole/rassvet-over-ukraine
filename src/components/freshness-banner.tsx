@@ -32,7 +32,7 @@ export function FreshnessBanner({
   const t = getDict(lang);
   const [open, setOpen] = useState(false);
 
-  if (freshness.kind === "seed" || freshness.kind === "saved") {
+  if (freshness.kind === "seed") {
     const text = fallbackBannerText(lang, freshness);
     return (
       <p

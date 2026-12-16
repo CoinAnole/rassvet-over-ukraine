@@ -25,7 +25,7 @@ function depsFor(source: RemoteFileSource) {
           data: { v: 1, fetchedAt: "2026-10-27T00:00:00Z", objects: [] },
         };
       }
-      return { ok: false as const, reason: "missing" as const };
+      return { ok: false as const, reason: "missing" as const, etag: null };
     },
   };
 }
@@ -50,8 +50,12 @@ describe("altitude history source", () => {
 
   it("does not copy a failed Blob read into the catalog", async () => {
     const payload = await loadCatalog(NOW, {
-      fetchGp: async () => null,
-      readBlob: async () => ({ ok: false, reason: "unreachable", error: "token=secret store=abc" }),
+      readBlob: async () => ({
+        ok: false as const,
+        reason: "unreachable" as const,
+        error: "token=secret store=abc",
+        etag: null,
+      }),
     });
     assert.equal(payload.historySource, "snapshot");
     const text = JSON.stringify(payload);

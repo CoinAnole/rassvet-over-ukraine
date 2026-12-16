@@ -1,8 +1,8 @@
 /**
  * Installed with `node --import` on the verification dev server only.
- * `loadCatalog` fetches CelesTrak and the public Blob URL from that
- * process, which Playwright's page route cannot see. When the fixture files
- * are set, those responses are the harness fixtures. Every other fetch is unchanged.
+ * `loadCatalog` reads public Blob URLs from that process, which Playwright's
+ * page route cannot see. When the fixture files are set, gp-latest.json and
+ * altitude-history.json are the harness fixtures. Every other fetch is unchanged.
  */
 import { readFileSync } from "node:fs";
 
@@ -14,6 +14,13 @@ if (file || historyFile) {
   const original = globalThis.fetch.bind(globalThis);
   globalThis.fetch = async (input, init) => {
     const url = input instanceof Request ? input.url : String(input);
+    if (body && url.includes("gp-latest.json")) {
+      const objects = JSON.parse(body.toString());
+      return new Response(
+        JSON.stringify({ v: 1, fetchedAt: new Date().toISOString(), objects }),
+        { status: 200, headers: { "content-type": "application/json" } },
+      );
+    }
     if (body && url.includes("celestrak.org") && url.includes("/NORAD/elements/gp.php")) {
       return new Response(body, {
         status: 200,

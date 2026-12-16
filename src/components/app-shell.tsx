@@ -32,7 +32,7 @@ export function AppShell({
   onLang: (lang: Lang) => void;
   fetchedAt: string | null;
   newestEpoch: string | null;
-  source: "live" | "saved" | "seed" | null;
+  source: "blob" | "seed" | null;
   freshness: DataFreshness;
   stale: StaleSummary;
   cityLabel: string | null;
@@ -94,17 +94,8 @@ export function AppShell({
                   <span className="text-fg">{newestEpoch ? `${newestEpoch} UTC` : "—"}</span>
                 </div>
                 <div>
-                  {t.header.fetchedAt}{" "}
+                  {source === "seed" ? t.header.sourceSeed : t.header.orbitsUpdated}{" "}
                   <span className="text-fg">{fetchedAt ? `${fetchedAt} UTC` : "—"}</span>
-                  {source
-                    ? ` · ${
-                        source === "live"
-                          ? t.header.sourceLive
-                          : source === "saved"
-                            ? t.header.sourceSaved
-                            : t.header.sourceSeed
-                      }`
-                    : null}
                 </div>
               </div>
             </div>

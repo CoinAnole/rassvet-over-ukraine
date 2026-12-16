@@ -34,7 +34,7 @@ function omm(norad: number, epoch: string, meanMotion: number): CatalogOmm {
   };
 }
 
-function catalog(rows: CatalogOmm[], source: "live" | "seed" = "live") {
+function catalog(rows: CatalogOmm[], source: "blob" | "seed" = "blob") {
   return buildCatalog({
     omms: indexOmms(rows),
     fetchedAt: now.toISOString(),

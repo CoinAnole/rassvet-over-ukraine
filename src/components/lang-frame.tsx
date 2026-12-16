@@ -92,7 +92,7 @@ export function LangFrame({
         set: coverage?.set ?? null,
       })}
       cityLabel={cityLabel}
-      warning={catalog.source === "live" ? catalog.warning : null}
+      warning={catalog.warning}
       current={current}
     >
       {children(lang)}

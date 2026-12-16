@@ -1,7 +1,6 @@
 /**
  * Latest raw GP records from a successful altitude-history run.
- * The app reads the public Blob copy when a live CelesTrak fetch fails.
- * If that copy is missing, the checked-in snapshot is used.
+ * Page loads read this public Blob file. If it is missing, the checked-in snapshot is used.
  */
 
 /**

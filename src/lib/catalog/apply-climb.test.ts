@@ -34,7 +34,7 @@ function catalogFor(rows: CatalogOmm[]) {
   return buildCatalog({
     omms: indexOmms(rows),
     fetchedAt: "2026-10-13T12:00:00Z",
-    source: "live",
+    source: "blob",
     warning: null,
     now: new Date("2026-10-13T12:00:00Z"),
   });

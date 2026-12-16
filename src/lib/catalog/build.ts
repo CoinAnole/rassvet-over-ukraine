@@ -80,7 +80,7 @@ export function indexOmms(list: unknown[]): Map<number, CatalogOmm> {
 export function buildCatalog(opts: {
   omms: Map<number, CatalogOmm>;
   fetchedAt: string;
-  source: "live" | "saved" | "seed";
+  source: "blob" | "seed";
   warning: string | null;
   now?: Date;
 }): CatalogPayload {
@@ -153,6 +153,7 @@ export function buildCatalog(opts: {
   return {
     fetchedAt: opts.fetchedAt,
     source: opts.source,
+    gpFetchedAt: opts.source === "blob" ? opts.fetchedAt : null,
     historySource: "snapshot",
     sources: { history: "snapshot", reentries: "snapshot", gpLatest: "snapshot" },
     warning: opts.warning,
