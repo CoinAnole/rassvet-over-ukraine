@@ -17,6 +17,7 @@ import { cn } from "@/lib/cn";
 import { getObjectsConfig } from "@/lib/catalog/build";
 import {
   batchColor,
+  chartDayDomain,
   chartObjects,
   legendGroups,
   raisedKindBreakdown,
@@ -77,14 +78,7 @@ export function ConstellationView({ lang, catalog }: { lang: Lang; catalog: Cata
       });
   }, [rows, group, includeExperimental, cfg.groups]);
 
-  const xDomain = useMemo(() => {
-    if (points.length === 0) return [0, 30] as [number, number];
-    const days = points.map((point) => point.days);
-    const min = Math.min(...days);
-    const max = Math.max(...days);
-    const pad = Math.max(4, (max - min) * 0.06);
-    return [Math.max(0, Math.floor(min - pad)), Math.ceil(max + pad)] as [number, number];
-  }, [points]);
+  const xDomain = useMemo(() => chartDayDomain(points.map((point) => point.days)), [points]);
 
   const rowIndex = Math.min(roving, Math.max(0, rows.length - 1));
 
@@ -268,6 +262,7 @@ export function ConstellationView({ lang, catalog }: { lang: Lang; catalog: Cata
                     name={g.label[lang]}
                     data={data}
                     fill={batchColor(g.id, cfg.groups)}
+                    isAnimationActive={false}
                     onClick={(d: { norad?: number }) => {
                       if (d?.norad) select(d.norad);
                     }}

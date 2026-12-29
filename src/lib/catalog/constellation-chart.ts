@@ -66,6 +66,15 @@ export type KindBreakdown = {
   experimental: number;
 };
 
+/** Padded days-since-launch domain that still contains every plotted point. */
+export function chartDayDomain(days: number[]): [number, number] {
+  if (days.length === 0) return [0, 30];
+  const min = Math.min(...days);
+  const max = Math.max(...days);
+  const pad = Math.max(4, (max - min) * 0.06);
+  return [Math.max(0, Math.floor(min - pad)), Math.ceil(max + pad)];
+}
+
 export function raisedKindBreakdown(objects: LiveObject[], groups: GroupDef[]): KindBreakdown {
   const raised = objects.filter((obj) => obj.status === "raised");
   let production = 0;
