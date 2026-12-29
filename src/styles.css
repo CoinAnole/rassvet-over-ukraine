@@ -332,6 +332,7 @@
 }
 
 .sat-dot {
+  overflow: visible;
   border-radius: 9999px;
   border: 1px solid color-mix(in oklab, white 70%, transparent);
   box-shadow: 0 0 0 1px color-mix(in oklab, black 50%, transparent);
@@ -353,7 +354,9 @@
   background: var(--color-status-decay);
 }
 .sat-dot-selected {
-  box-shadow: 0 0 0 2px var(--color-status-selected);
+  box-shadow:
+    0 0 0 2px var(--color-bg),
+    0 0 0 4px var(--color-status-selected);
 }
 
 .leaflet-tooltip.rassvet-tip {
