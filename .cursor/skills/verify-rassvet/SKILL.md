@@ -66,7 +66,7 @@ A `--gp-fixture` launch also writes `.run/altitude-history.json` and the same ho
 
 ## Drive
 
-Browser commands reopen the last URL in a persistent profile at `.cursor/skills/verify-rassvet/.run/browser-profile` (`locale=en-US`, viewport 1280×900). A fresh profile has no `rassvet-lang` cookie, so the UI starts in English. Language resolves from the URL, then the `rassvet-lang` cookie, then `Accept-Language`. Choosing EN, UK, or RU writes `lang` into the URL on Ukraine today, Constellation, and Method (`uk` or `ru`; English omits it) and sets the cookie. `localStorage` key `rassvet-lang` only copies into that cookie for a later load; it does not change the page after paint. Hide decayed and Launch group are page state only. They are not in the URL and not in `localStorage`. Every browser command except the steps inside one `browser sequence` loads the last URL in a new document, so those two controls reset. A hydration warning fails the command.
+Browser commands reopen the last URL in a persistent profile at `.cursor/skills/verify-rassvet/.run/browser-profile` (`locale=en-US`, viewport 1280×900). A fresh profile has no `rassvet-lang` cookie, so the UI starts in English. Language resolves from the URL, then the `rassvet-lang` cookie, then `Accept-Language`. Choosing EN, UK, or RU writes `lang` into the URL on Ukraine today, Constellation, and Method (`uk` or `ru`; English omits it) and sets the cookie. `localStorage` key `rassvet-lang` only copies into that cookie for a later load; it does not change the page after paint. Show reentered satellites and Launch group are page state only. They are not in the URL and not in `localStorage`. Every browser command except the steps inside one `browser sequence` loads the last URL in a new document, so those two controls reset. A hydration warning fails the command.
 
 Every browser command waits until React has hydrated before it clicks, selects, or asserts. Changing a control on the server HTML alone does not update the clock. Wait for text or for the URL after that. Do not sleep a fixed time and declare success. Vite's dev socket never goes idle.
 
@@ -86,7 +86,7 @@ Stable handles, English UI:
 | Catalog freshness | status whose text starts with `Not live`, `Stale GP`, or `Older GP` |
 | Location | label `Location` (options include `Lviv`, `Vinnytsia`, `Custom lat/lon`) |
 | Min elevation | label `Min elevation` (options `10°`, `25°`, `40°`) |
-| Population | label `Population` |
+| Satellites | label `Satellites` |
 | Timezone | label `Timezone` |
 | Custom coordinates | labels `Latitude`, `Longitude`; button `Apply` (only after Custom lat/lon). A bad value shows `Enter a latitude and a longitude as numbers.` and focuses Latitude |
 | Copy link | button `Copy link` (becomes `Copied`). The polite live region repeats `Copied` or the copy-failure sentence |
@@ -96,14 +96,14 @@ Stable handles, English UI:
 | Clamp banner | status text `Outside ±48 hours` |
 | Pass windows | button `[data-scrub-band]` with `data-aos` and an accessible name starting `Geometric line-of-sight` |
 | Date and time | label `Date and time` (`datetime-local`) |
-| City strip | section containing `Same mask and population, other cities` |
+| City strip | section containing `Same mask and satellites, other cities` |
 | Pass list | heading `Next 36 hours` or, while held, `36 hours from this clock`. One row has `tabindex="0"`; the rest are `-1`. `aria-selected="true"` is the chosen satellite |
 | Coverage map | region `Coverage map`. Satellite dots are buttons named `Name, NORAD` and are not in the tab order |
 | Method title | heading `Method` |
 | Constellation title | heading `Constellation` (under the product heading) |
 | Constellation chart | group `Altitude against days since launch. Arrow keys select a satellite.` |
 | Constellation table | one row with `tabindex="0"`; `aria-selected="true"` is the chosen satellite |
-| Constellation filters | checkbox name `Hide decayed`; label `Launch group` |
+| Constellation filters | checkbox name `Show reentered satellites`; label `Launch group` |
 
 Every command prints one JSON object. `ok: false` or a non-zero exit means that step failed. `pageErrors` and `hydrationWarnings` fail the command. Other `consoleErrors` are reported and do not, by themselves, fail it (a blocked font request is not a broken clock).
 

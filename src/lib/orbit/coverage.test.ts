@@ -236,6 +236,7 @@ describe("production default and rate pending", () => {
       assert.equal(pending.climbKmPerDay, null);
       assert.equal(inPopulation(pending, "climbing"), false);
       assert.equal(inPopulation(pending, "prod-raised"), false);
+      assert.equal(inPopulation(pending, "prod-low"), true);
       assert.equal(inPopulation(pending, "all"), true);
     }
     assert.equal(inPopulation(by(68373), "prod-2026-03"), true);
@@ -245,12 +246,14 @@ describe("production default and rate pending", () => {
     assert.equal(production.status, "raised");
     assert.equal(inPopulation(production, "prod-raised"), true);
     assert.equal(inPopulation(production, "raised"), true);
+    assert.equal(inPopulation(production, "prod-low"), false);
 
     for (const norad of [57179, 59779]) {
       const experimental = by(norad);
       assert.equal(experimental.status, "raised");
       assert.equal(inPopulation(experimental, "prod-raised"), false);
       assert.equal(inPopulation(experimental, "raised"), true);
+      assert.equal(inPopulation(experimental, "prod-low"), false);
     }
     assert.equal(inPopulation(by(57179), "exp-2023"), true);
     assert.equal(inPopulation(by(59779), "exp-2024"), true);
@@ -306,7 +309,10 @@ describe("altitude gate", () => {
     const raised = orbitFromOmm({ MEAN_MOTION: 15.184, ECCENTRICITY: 0.0002, INCLINATION: 82.3 });
     const climbing = orbitFromOmm({ MEAN_MOTION: 15.65, ECCENTRICITY: 0.0005, INCLINATION: 82.3 });
     assert.ok(raised.approxAltitudeKm >= RAISED_ALTITUDE_KM, `raised ${raised.approxAltitudeKm}`);
-    assert.ok(climbing.approxAltitudeKm < RAISED_ALTITUDE_KM, `climbing ${climbing.approxAltitudeKm}`);
+    assert.ok(
+      climbing.approxAltitudeKm < RAISED_ALTITUDE_KM,
+      `climbing ${climbing.approxAltitudeKm}`,
+    );
   });
 });
 

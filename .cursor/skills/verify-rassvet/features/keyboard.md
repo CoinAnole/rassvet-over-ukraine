@@ -41,4 +41,4 @@ Preconditions:
 - Map dots are buttons named `Name, NORAD` and are not in the tab order. The table is the keyboard path for the same selection.
 - The chart keeps focus on the group. Selection shows up as `aria-selected="true"` on a table row.
 - Custom lat/lon is the `Location` option `Custom lat/lon`. The error is an alert, not a toast.
-- Hide decayed and the launch group reset when a new document loads. This feature does not change them.
+- Show reentered satellites and the launch group reset when a new document loads. This feature does not change them.

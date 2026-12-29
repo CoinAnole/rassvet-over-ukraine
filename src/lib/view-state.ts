@@ -7,7 +7,7 @@ export type ViewSearch = {
   lon?: number;
   el?: number;
   lang?: Lang;
-  set?: PopulationFilter | "operational";
+  set?: PopulationFilter | "operational" | "low" | "production-low";
   tz?: TimezoneId;
   place?: PlaceId | "custom";
   /**
@@ -48,6 +48,7 @@ const SET_VALUES: readonly PopulationFilter[] = [
   "all",
   "raised",
   "climbing",
+  "prod-low",
   "exp-2023",
   "exp-2024",
   "prod-2026-03",
@@ -58,8 +59,10 @@ const SET_VALUES: readonly PopulationFilter[] = [
 export function parseSet(v: unknown): PopulationFilter {
   // `raised` and the older alias `operational` stay "every object at or above 450 km",
   // including experimentals. A link that names that selection still opens it.
+  // `low` and `production-low` open production satellites below 450 km.
   // A missing or unknown value is the default: raised production only.
   if (v === "operational" || v === "raised") return "raised";
+  if (v === "low" || v === "production-low") return "prod-low";
   if (typeof v === "string" && (SET_VALUES as readonly string[]).includes(v)) {
     return v as PopulationFilter;
   }

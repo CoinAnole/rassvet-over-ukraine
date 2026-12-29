@@ -1,5 +1,11 @@
 import { useEffect, useMemo, useRef, useState } from "react";
-import type { CatalogPayload, Lang, ObjectStatus, PopulationFilter, TimezoneId } from "@/lib/catalog/types";
+import type {
+  CatalogPayload,
+  Lang,
+  ObjectStatus,
+  PopulationFilter,
+  TimezoneId,
+} from "@/lib/catalog/types";
 import { inPopulation, type CoverageResult } from "@/lib/orbit/coverage";
 import { dataFreshness } from "@/lib/catalog/freshness";
 import { CLOCK_WINDOW_MS, formatClockOffset } from "@/lib/orbit/clock";
@@ -12,6 +18,9 @@ import {
 import type { Interval } from "@/lib/orbit/union";
 import { PLACES, type PlaceId } from "@/lib/orbit/constants";
 import { getDict, coverageSentence, groupLabel } from "@/lib/i18n";
+import { catalogSummaryText, emptySetMessage, satelliteOptionLabel } from "@/lib/i18n/set-copy";
+import { BATCH_FILTERS, STATUS_FILTERS, setBreakdown } from "@/lib/catalog/set-summary";
+import { Link } from "@tanstack/react-router";
 import { formatClimbRate } from "@/lib/orbit/climb-rate";
 import { sortPassRows, type PassSort } from "@/lib/catalog/table-sort";
 import { SortHeader } from "@/components/sort-header";
@@ -51,17 +60,6 @@ export type ClockControl = {
 };
 
 const ELS = [10, 25, 40] as const;
-const SETS: PopulationFilter[] = [
-  "prod-raised",
-  "raised",
-  "climbing",
-  "all",
-  "exp-2023",
-  "exp-2024",
-  "prod-2026-03",
-  "prod-2026-07",
-  "prod-2026-12",
-];
 
 export function UkraineBoard({
   lang,
@@ -119,6 +117,24 @@ export function UkraineBoard({
 
   return (
     <div className="flex flex-col gap-3">
+      <p className="max-w-[75ch] text-[13px] leading-snug text-fg/90">
+        {catalogSummaryText(lang, view.set, setBreakdown(catalog.objects, view.set))}{" "}
+        <Link
+          to="/constellation"
+          search={lang === "en" ? {} : { lang }}
+          className="underline decoration-border underline-offset-2 hover:text-fg"
+        >
+          {t.summary.constellation}
+        </Link>
+      </p>
+      {inSet === 0 ? (
+        <p
+          role="status"
+          className="max-w-[75ch] rounded-[var(--radius-md)] border border-border bg-elevated px-3 py-2 text-sm leading-relaxed text-fg"
+        >
+          {emptySetMessage(lang, view.set)}
+        </p>
+      ) : null}
       {clock.live ? null : (
         <div className="flex flex-col gap-2">
           <p
@@ -231,6 +247,7 @@ export function UkraineBoard({
         linkSearch={linkSearch}
         syncLink={syncLink}
         inSet={inSet}
+        catalog={catalog}
       />
     </div>
   );
@@ -262,6 +279,7 @@ function ControlRow({
   linkSearch,
   syncLink,
   inSet,
+  catalog,
 }: {
   lang: Lang;
   view: ViewState;
@@ -270,6 +288,7 @@ function ControlRow({
   linkSearch: ViewSearch;
   syncLink: () => void;
   inSet: number;
+  catalog: CatalogPayload;
 }) {
   const t = getDict(lang);
   const [latDraft, setLatDraft] = useState(String(view.lat));
@@ -323,7 +342,7 @@ function ControlRow({
           </select>
         </Field>
         <div className="flex flex-col gap-1.5">
-          <Field label={t.controls.population}>
+          <Field label={t.controls.satellites}>
             <select
               className="control-select"
               name="population"
@@ -331,11 +350,28 @@ function ControlRow({
               value={view.set}
               onChange={(e) => onChange({ set: e.target.value as PopulationFilter })}
             >
-              {SETS.map((id) => (
-                <option key={id} value={id}>
-                  {t.population[id]}
-                </option>
-              ))}
+              <optgroup label={t.controls.satellitesSectionStatus}>
+                {STATUS_FILTERS.map((id) => (
+                  <option key={id} value={id}>
+                    {satelliteOptionLabel(
+                      lang,
+                      id,
+                      catalog.objects.filter((o) => inPopulation(o, id)).length,
+                    )}
+                  </option>
+                ))}
+              </optgroup>
+              <optgroup label={t.controls.satellitesSectionBatches}>
+                {BATCH_FILTERS.map((id) => (
+                  <option key={id} value={id}>
+                    {satelliteOptionLabel(
+                      lang,
+                      id,
+                      catalog.objects.filter((o) => inPopulation(o, id)).length,
+                    )}
+                  </option>
+                ))}
+              </optgroup>
             </select>
           </Field>
           <p className="text-xs text-subtle">{t.populationHint}</p>
@@ -449,7 +485,8 @@ function ClockScrub({ lang, tz, clock }: { lang: Lang; tz: TimezoneId; clock: Cl
               {clock.live ? t.clock.live : t.clock.notLive}
             </span>
             <span className="font-mono text-sm text-fg tabular">
-              {formatCivilDay(clock.displayAt, zone, lang)} {formatClock(clock.displayAt, zone, lang)}
+              {formatCivilDay(clock.displayAt, zone, lang)}{" "}
+              {formatClock(clock.displayAt, zone, lang)}
             </span>
             <span className="text-xs text-muted">{t.tz[tz]}</span>
             {clock.live ? null : (
@@ -991,7 +1028,9 @@ export function StatusChip({
   return (
     <span className={cn("text-xs font-medium", color)}>
       {t.status[status]}
-      {detail ? <span className="ml-1 font-mono text-[10px] font-normal text-muted">{detail}</span> : null}
+      {detail ? (
+        <span className="ml-1 font-mono text-[10px] font-normal text-muted">{detail}</span>
+      ) : null}
     </span>
   );
 }

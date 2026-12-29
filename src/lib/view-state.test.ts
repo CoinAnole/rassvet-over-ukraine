@@ -114,8 +114,13 @@ describe("satellite set links", () => {
     assert.equal(viewFromSearch({ set: "prod-2026-07" }, "en").set, "prod-2026-07");
     assert.equal(viewFromSearch({ set: "prod-2026-12" }, "en").set, "prod-2026-12");
     assert.equal(viewFromSearch({ set: "climbing" }, "en").set, "climbing");
+    assert.equal(viewFromSearch({ set: "prod-low" }, "en").set, "prod-low");
+    assert.equal(viewFromSearch({ set: "low" }, "en").set, "prod-low");
+    assert.equal(viewFromSearch({ set: "production-low" }, "en").set, "prod-low");
     assert.equal(viewFromSearch({ set: "all" }, "en").set, "all");
     assert.equal(viewFromSearch({ set: "nope" as "all" }, "en").set, "prod-raised");
+    const low = viewFromSearch({ set: "prod-low" }, "en");
+    assert.equal(searchFromView(low, null).set, "prod-low");
     const raised = viewFromSearch({ set: "raised" }, "en");
     assert.equal(searchFromView(raised, null).set, "raised");
   });

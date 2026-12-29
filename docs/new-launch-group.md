@@ -73,7 +73,7 @@ A new group id is invisible in the set picker until these closed lists include i
 
 - [ ] `PopulationFilter` in `src/lib/catalog/types.ts`
 - [ ] `parseSet` in `src/lib/view-state.ts`
-- [ ] `SETS` in `src/components/ukraine-board.tsx`
+- [ ] `BATCH_FILTERS` in `src/lib/catalog/set-summary.ts`
 - [ ] `population.<id>` in `src/config/i18n/en.json`, `uk.json`, and `ru.json` (same wording as the group label)
 - [ ] `GROUP_COLORS` in `src/components/constellation-view.tsx` (otherwise the chart falls back to the default scatter color)
 
