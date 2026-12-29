@@ -1,10 +1,11 @@
 import { useEffect, useRef } from "react";
 import { splitAntimeridianRing } from "@/lib/orbit/footprint";
-import type { CoverageResult, SatMapState } from "@/lib/orbit/coverage";
+import type { CoverageResult } from "@/lib/orbit/coverage";
 import { MAP_BOUNDS, MAP_CENTER, MAP_DEFAULT_ZOOM } from "@/lib/orbit/constants";
 import { useSelection } from "@/lib/selection";
 import { getDict } from "@/lib/i18n";
 import { formatClimbRate } from "@/lib/orbit/climb-rate";
+import { mapLegendStatuses, satDotClass, statusColor } from "@/lib/orbit/map-display";
 import type { Lang } from "@/lib/catalog/types";
 import region from "../data/region.json" with { type: "json" };
 import { Button } from "@/components/ui/button";
@@ -43,23 +44,6 @@ type Props = {
   placeLabel: string;
 };
 
-function statusClass(s: SatMapState["status"], selected: boolean): string {
-  if (selected) return "sat-dot sat-dot-selected sat-dot-raised";
-  if (s === "climbing") return "sat-dot sat-dot-climbing";
-  if (s === "stuck") return "sat-dot sat-dot-stuck";
-  if (s === "pending") return "sat-dot sat-dot-pending";
-  if (s === "decayed") return "sat-dot sat-dot-decayed";
-  return "sat-dot sat-dot-raised";
-}
-
-function statusColor(s: SatMapState["status"]): string {
-  if (s === "climbing") return "var(--color-status-climbing)";
-  if (s === "stuck") return "var(--color-status-stuck)";
-  if (s === "pending") return "var(--color-status-pending)";
-  if (s === "decayed") return "var(--color-status-decay)";
-  return "var(--color-status-raised)";
-}
-
 export function UkraineMap({ lang, result, lat, lon, el, placeLabel }: Props) {
   const t = getDict(lang);
   const mapEl = useRef<HTMLDivElement>(null);
@@ -67,6 +51,7 @@ export function UkraineMap({ lang, result, lat, lon, el, placeLabel }: Props) {
   const layerRef = useRef<import("leaflet").LayerGroup | null>(null);
   const select = useSelection((s) => s.select);
   const selected = useSelection((s) => s.norad);
+  const legendStatuses = mapLegendStatuses(result?.map ?? []);
 
   useEffect(() => {
     let cancelled = false;
@@ -160,7 +145,7 @@ export function UkraineMap({ lang, result, lat, lon, el, placeLabel }: Props) {
         }
 
         const icon = L.divIcon({
-          className: statusClass(sat.status, selectedSat),
+          className: satDotClass(sat.status, selectedSat),
           iconSize: [10, 10],
         });
         const marker = L.marker([sat.lat, sat.lon], { icon, zIndexOffset: selectedSat ? 500 : 0 });
@@ -212,24 +197,19 @@ export function UkraineMap({ lang, result, lat, lon, el, placeLabel }: Props) {
       className="relative overflow-hidden rounded-[var(--radius-lg)] border border-border bg-surface"
     >
       <div ref={mapEl} className="h-[340px] w-full md:h-[420px]" />
-      <div className="pointer-events-none absolute bottom-3 left-3 z-[400] flex flex-wrap gap-x-3 gap-y-1 rounded-[var(--radius-sm)] border border-border bg-bg/90 px-2.5 py-1.5 text-[11px] text-fg">
-        <span className="flex items-center gap-1.5">
-          <i aria-hidden="true" className="sat-dot sat-dot-raised inline-block size-2.5" />
-          {t.map.raised}
-        </span>
-        <span className="flex items-center gap-1.5">
-          <i aria-hidden="true" className="sat-dot sat-dot-climbing inline-block size-2.5" />
-          {t.map.climbing}
-        </span>
-        <span className="flex items-center gap-1.5">
-          <i aria-hidden="true" className="sat-dot sat-dot-stuck inline-block size-2.5" />
-          {t.map.stuck}
-        </span>
-        <span className="flex items-center gap-1.5">
-          <i aria-hidden="true" className="sat-dot sat-dot-pending inline-block size-2.5" />
-          {t.map.pending}
-        </span>
-      </div>
+      {legendStatuses.length > 0 ? (
+        <div className="pointer-events-none absolute bottom-3 left-3 z-[400] flex flex-wrap gap-x-3 gap-y-1 rounded-[var(--radius-sm)] border border-border bg-bg/90 px-2.5 py-1.5 text-[11px] text-fg">
+          {legendStatuses.map((status) => (
+            <span key={status} className="flex items-center gap-1.5">
+              <i
+                aria-hidden="true"
+                className={`${satDotClass(status, false)} inline-block size-2.5`}
+              />
+              {t.map[status]}
+            </span>
+          ))}
+        </div>
+      ) : null}
       <div className="absolute right-3 top-3 z-[400]">
         <Button variant="outline" onClick={() => mapRef.current?.fitBounds(MAP_BOUNDS)}>
           {t.map.reset}
