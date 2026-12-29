@@ -24,9 +24,9 @@
   },
   "tiles": {
     "now": "Now",
-    "nowHint": "catalogued objects above the mask",
+    "nowHint": "satellites currently in view",
     "today": "Today",
-    "todayHint": "union of geometric windows",
+    "todayHint": "total minutes with at least one satellite in view today",
     "windows": "windows",
     "longest": "Longest window today",
     "longestHint": "start–end, duration, peak elevation",
@@ -35,10 +35,10 @@
     "toLos": "to line-of-sight end",
     "toAos": "to next acquisition",
     "none": "No window in the computed span",
-    "emptyNow": "None above the mask",
+    "emptyNow": "None in view",
     "more": "+{n} more",
-    "nowHintHeld": "above the mask at this clock",
-    "todayHintHeld": "union on this calendar day"
+    "nowHintHeld": "satellites in view at this clock",
+    "todayHintHeld": "total minutes with at least one satellite in view on this calendar day"
   },
   "units": {
     "min": "min",
@@ -55,7 +55,10 @@
   "controls": {
     "location": "Location",
     "minEl": "Min elevation",
-    "population": "Population",
+    "population": "Satellites",
+    "satellites": "Satellites",
+    "satellitesSectionStatus": "By status",
+    "satellitesSectionBatches": "By launch batch",
     "timezone": "Timezone",
     "custom": "Custom lat/lon",
     "lat": "Latitude",
@@ -80,7 +83,7 @@
     "hint": "Set the clock within ±48 hours of real now. The live tick pauses until you return to Live.",
     "bands": "Shaded bands are geometric line-of-sight over this point across ±48 hours. Tap a band to hold the clock at acquisition (AOS).",
     "band": "Geometric line-of-sight {start}–{end}, {minutes} min. Hold the clock at acquisition.",
-    "bandsEmpty": "No geometric line-of-sight in this ±48 hour span for this point, mask, and population.",
+    "bandsEmpty": "No geometric line-of-sight in this ±48 hour span for this point, mask, and satellite selection.",
     "banner": "Held at {when} ({offset}). Still geometric line-of-sight from the latest public GP, not an archived element set. Accuracy falls off away from the element epoch; climbing or maneuvering objects can look wrong.",
     "clampedKicker": "Outside ±48 hours",
     "clamped": "Geometric line-of-sight on this page can be set only within ±48 hours of real now. The time in this link is outside that window, so the clock was moved to the nearest edge. What you see is line-of-sight at that edge, not at the shared instant."
@@ -102,14 +105,50 @@
     "raised": "Raised, including experimental",
     "all": "All catalogued Rassvet",
     "climbing": "Climbing (< 450 km)",
+    "prod-low": "Low production (< 450 km)",
     "exp-2023": "Experimental, Rassvet-1",
     "exp-2024": "Experimental, Rassvet-2",
     "prod-2026-03": "Production Mar 2026",
     "prod-2026-07": "Production Jul 2026",
     "prod-2026-12": "Production Dec 2026"
   },
-  "populationHint": "Default is production RASSVET-3 at or above 450 km. Experimental Rassvet-1 and Rassvet-2 are separate choices.",
+  "populationHint": "Default is production RASSVET-3 at or above 450 km. Low production satellites and experimental Rassvet-1 and Rassvet-2 are opt-in.",
   "inSet": "{n} in this set",
+  "summary": {
+    "showing": "Showing {n} {shown}.",
+    "notShown": "Not shown: {parts}.",
+    "reentered": "{n} reentered.",
+    "constellation": "See every satellite on Constellation.",
+    "shown": {
+      "prod-raised": "raised production satellites",
+      "raised": "raised satellites",
+      "climbing": "climbing satellites",
+      "prod-low": "low production satellites",
+      "all": "catalogued satellites on orbit",
+      "exp-2023": "experimental Rassvet-1 satellites",
+      "exp-2024": "experimental Rassvet-2 satellites",
+      "prod-2026-03": "production satellites from March 2026",
+      "prod-2026-07": "production satellites from July 2026",
+      "prod-2026-12": "production satellites from December 2026"
+    },
+    "omittedLow": "{n} below 450 km",
+    "omittedExperimental": "{n} experimental",
+    "omittedRaisedProduction": "{n} raised production",
+    "omittedReentering": "{n} reentering"
+  },
+  "emptySet": {
+    "prod-raised": "No raised production satellites are in the catalog right now.",
+    "raised": "No raised satellites are in the catalog right now.",
+    "climbing": "No satellites are currently climbing.",
+    "prod-low": "No production satellites are currently below 450 km.",
+    "all": "No catalogued satellites are currently on orbit.",
+    "exp-2023": "No experimental Rassvet-1 satellites are currently on orbit.",
+    "exp-2024": "No experimental Rassvet-2 satellites are currently on orbit.",
+    "prod-2026-03": "No production satellites from March 2026 are currently on orbit.",
+    "prod-2026-07": "No production satellites from July 2026 are currently on orbit.",
+    "prod-2026-12": "No production satellites from December 2026 are currently on orbit.",
+    "other": "No satellites are in this selection."
+  },
   "tz": {
     "kyiv": "Kyiv",
     "utc": "UTC",
@@ -128,16 +167,16 @@
     "batch": "Batch",
     "altitude": "Altitude",
     "status": "Status",
-    "empty": "No geometric passes in the next 36 hours for this point, mask, and population.",
-    "emptyHeld": "No geometric passes in the 36 hours after this clock for this point, mask, and population."
+    "empty": "No geometric passes in the next 36 hours for this point, mask, and satellite selection.",
+    "emptyHeld": "No geometric passes in the 36 hours after this clock for this point, mask, and satellite selection."
   },
   "status": {
     "climbing": "climbing <450 km",
-    "stuck": "not climbing",
+    "stuck": "low, not climbing",
     "pending": "rate pending",
     "reentering": "reentering",
     "raised": "raised ≥450 km",
-    "decayed": "decayed",
+    "decayed": "reentered",
     "missing": "missing",
     "stale": "stale element set"
   },
@@ -147,30 +186,30 @@
     "mask": "min elevation",
     "raised": "Raised ≥450 km",
     "climbing": "Climbing <450 km",
-    "stuck": "Not climbing",
+    "stuck": "Low, not climbing",
     "pending": "Rate pending",
     "label": "Coverage map"
   },
   "cityStrip": {
-    "label": "Same mask and population, other cities",
-    "hint": "Does not follow the location picker. Minutes are today’s union at the selected elevation.",
-    "hintHeld": "Does not follow the location picker. Minutes are the union on the selected clock’s calendar day at the selected elevation."
+    "label": "Same mask and satellites, other cities",
+    "hint": "Does not follow the location picker. Minutes are today’s total with at least one satellite in view at the selected elevation.",
+    "hintHeld": "Does not follow the location picker. Minutes are the total with at least one satellite in view on the selected clock’s calendar day at the selected elevation."
   },
   "constellation": {
     "title": "Constellation",
     "chart": "Altitude against days since launch. Arrow keys select a satellite.",
-    "caption": "Raised is at least 450 km. Below that, climbing means a recent altitude history steeper than 0.8 km/day. A flat or falling history is not climbing. When the rate is unknown, the status is rate pending and is not counted as climbing. The rate column is that slope in kilometres per day. Each point is a public catalog element set. Objects take weeks to months to climb; a launch is not coverage that week.",
+    "caption": "Raised is at least 450 km. Below that, climbing means a recent altitude history steeper than 0.8 km/day. A flat or falling history is low, not climbing. When the rate is unknown, the status is rate pending and is not counted as climbing. The rate column is that slope in kilometres per day. Each point is a public catalog element set. Objects take weeks to months to climb; a launch is not coverage that week.",
     "xAxis": "Days since launch",
     "yAxis": "Approx. altitude (a − Re), km",
     "onOrbit": "Catalogued on orbit",
     "raised": "Raised (≥ 450 km)",
     "climbing": "Climbing (< 450 km)",
-    "stuck": "Not climbing",
+    "stuck": "Low, not climbing",
     "pending": "Rate pending",
     "reentering": "Reentering",
-    "decayed": "Decayed / lost",
+    "decayed": "Reentered",
     "groups": "Launch groups",
-    "hideDecayed": "Hide decayed",
+    "showReentered": "Show reentered satellites",
     "filterGroup": "Launch group",
     "allGroups": "All groups",
     "table": {
@@ -227,13 +266,13 @@
       "experimental-raised": "experimental, raised",
       "climbing": "climbing",
       "experimental-climbing": "experimental, climbing",
-      "not-climbing": "not climbing",
-      "experimental-not-climbing": "experimental, not climbing",
+      "not-climbing": "low, not climbing",
+      "experimental-not-climbing": "experimental, low, not climbing",
       "rate-pending": "rate pending",
       "experimental-rate-pending": "experimental, rate pending",
-      "decayed": "decayed, excluded from coverage",
+      "decayed": "reentered, excluded from coverage",
       "missing": "missing"
     }
   },
-  "altitudeGloss": "Raised means at least 450 km. Climbing means still below 450 km and rising faster than 0.8 km/day. A flat or falling rate is not climbing. An unknown rate is rate pending, and is not counted as climbing."
+  "altitudeGloss": "Raised means at least 450 km. Climbing means still below 450 km and rising faster than 0.8 km/day. A flat or falling rate is low, not climbing. An unknown rate is rate pending, and is not counted as climbing."
 }

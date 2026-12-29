@@ -52,5 +52,5 @@ Keep implementation details out of the map. Name only user paths, stable handles
 - [Keyboard](./keyboard.md) covers the skip link, pass and constellation rows, the scatter chart, the range focus ring, and the lat/lon error.
 - [Method](./method.md) covers the Method page contract.
 - [Catalog freshness](./catalog-freshness.md) covers the live, seed, and stale-element banners.
-- [Constellation](./constellation.md) covers the constellation counts, decayed filter, and launch-group filter.
+- [Constellation](./constellation.md) covers the constellation counts, reentered filter, and launch-group filter.
 - [Satellite set](./satellite-set.md) covers the raised-production default, experimental choices, legacy `set=raised` links, and rate pending.

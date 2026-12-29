@@ -31,7 +31,7 @@ const GROUP_COLORS: Record<string, string> = {
 export function ConstellationView({ lang, catalog }: { lang: Lang; catalog: CatalogPayload }) {
   const t = getDict(lang);
   const cfg = getObjectsConfig();
-  const [hideDecayed, setHideDecayed] = useState(true);
+  const [showReentered, setShowReentered] = useState(false);
   const [group, setGroup] = useState<string>("all");
   const [sort, setSort] = useState<ConstellationSort | null>(null);
   const select = useSelection((s) => s.select);
@@ -52,12 +52,12 @@ export function ConstellationView({ lang, catalog }: { lang: Lang; catalog: Cata
 
   const rows = useMemo(() => {
     const filtered = catalog.objects.filter((o) => {
-      if (hideDecayed && o.status === "decayed") return false;
+      if (!showReentered && o.status === "decayed") return false;
       if (group !== "all" && o.group !== group) return false;
       return true;
     });
     return sortConstellationRows(filtered, sort, (id) => groupLabel(lang, id, id), lang);
-  }, [catalog, hideDecayed, group, sort, lang]);
+  }, [catalog, showReentered, group, sort, lang]);
 
   const points = useMemo(() => {
     const now = Date.now();
@@ -130,11 +130,11 @@ export function ConstellationView({ lang, catalog }: { lang: Lang; catalog: Cata
         <label className="flex items-center gap-2 text-sm text-muted">
           <input
             type="checkbox"
-            name="hide-decayed"
-            checked={hideDecayed}
-            onChange={(e) => setHideDecayed(e.target.checked)}
+            name="show-reentered"
+            checked={showReentered}
+            onChange={(e) => setShowReentered(e.target.checked)}
           />
-          {t.constellation.hideDecayed}
+          {t.constellation.showReentered}
         </label>
         <label className="flex items-center gap-2 text-sm text-muted">
           {t.constellation.filterGroup}
@@ -203,7 +203,13 @@ export function ConstellationView({ lang, catalog }: { lang: Lang; catalog: Cata
                 cursor={{ stroke: "var(--color-border-strong)" }}
                 content={({ payload }) => {
                   const p = payload?.[0]?.payload as
-                    | { name: string; norad: number; days: number; alt: number; rate: string | null }
+                    | {
+                        name: string;
+                        norad: number;
+                        days: number;
+                        alt: number;
+                        rate: string | null;
+                      }
                     | undefined;
                   if (!p) return null;
                   return (

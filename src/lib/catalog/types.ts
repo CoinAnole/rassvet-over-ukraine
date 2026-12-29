@@ -11,6 +11,7 @@ export type PopulationFilter =
   | "all"
   | "raised"
   | "climbing"
+  | "prod-low"
   | "exp-2023"
   | "exp-2024"
   | "prod-2026-03"
