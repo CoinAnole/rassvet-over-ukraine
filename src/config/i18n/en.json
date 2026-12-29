@@ -203,6 +203,7 @@
     "yAxis": "Approx. altitude (a − Re), km",
     "onOrbit": "Catalogued on orbit",
     "raised": "Raised (≥ 450 km)",
+    "raisedBreakdown": "{production} production, {experimental} experimental",
     "climbing": "Climbing (< 450 km)",
     "stuck": "Low, not climbing",
     "pending": "Rate pending",
@@ -210,6 +211,8 @@
     "decayed": "Reentered",
     "groups": "Launch groups",
     "showReentered": "Show reentered satellites",
+    "includeExperimental": "Include experimental satellites",
+    "legend": "Launch batches",
     "filterGroup": "Launch group",
     "allGroups": "All groups",
     "table": {

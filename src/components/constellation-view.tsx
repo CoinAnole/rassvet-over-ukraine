@@ -15,23 +15,22 @@ import { formatClimbRate } from "@/lib/orbit/climb-rate";
 import { useSelection } from "@/lib/selection";
 import { cn } from "@/lib/cn";
 import { getObjectsConfig } from "@/lib/catalog/build";
+import {
+  batchColor,
+  chartDayDomain,
+  chartObjects,
+  legendGroups,
+  raisedKindBreakdown,
+} from "@/lib/catalog/constellation-chart";
 import { sortConstellationRows, type ConstellationSort } from "@/lib/catalog/table-sort";
 import { SortHeader } from "@/components/sort-header";
 import { rowKeyAction } from "@/lib/a11y/row-keys";
-
-const GROUP_COLORS: Record<string, string> = {
-  "exp-2023": "var(--color-muted)",
-  "exp-2024": "var(--color-accent)",
-  "prod-2026-03": "var(--color-status-raised)",
-  "prod-2026-07": "var(--color-status-climbing)",
-  "prod-2026-12": "var(--color-status-pending)",
-  unassigned: "var(--color-subtle)",
-};
 
 export function ConstellationView({ lang, catalog }: { lang: Lang; catalog: CatalogPayload }) {
   const t = getDict(lang);
   const cfg = getObjectsConfig();
   const [showReentered, setShowReentered] = useState(false);
+  const [includeExperimental, setIncludeExperimental] = useState(false);
   const [group, setGroup] = useState<string>("all");
   const [sort, setSort] = useState<ConstellationSort | null>(null);
   const select = useSelection((s) => s.select);
@@ -49,6 +48,8 @@ export function ConstellationView({ lang, catalog }: { lang: Lang; catalog: Cata
   const pending = onOrbit.filter((o) => o.status === "pending");
   const reentering = catalog.objects.filter((o) => o.status === "reentering");
   const decayed = catalog.objects.filter((o) => o.status === "decayed");
+  const raisedSplit = raisedKindBreakdown(onOrbit, cfg.groups);
+  const batches = legendGroups(cfg.groups);
 
   const rows = useMemo(() => {
     const filtered = catalog.objects.filter((o) => {
@@ -61,7 +62,7 @@ export function ConstellationView({ lang, catalog }: { lang: Lang; catalog: Cata
 
   const points = useMemo(() => {
     const now = Date.now();
-    return rows
+    return chartObjects(rows, { group, includeExperimental, groups: cfg.groups })
       .filter((o) => o.approxAltitudeKm != null && o.launchDate)
       .map((o) => {
         const days = (now - Date.parse(o.launchDate + "T00:00:00Z")) / 86400000;
@@ -72,10 +73,12 @@ export function ConstellationView({ lang, catalog }: { lang: Lang; catalog: Cata
           days: Number(days.toFixed(1)),
           alt: Number(o.approxAltitudeKm!.toFixed(1)),
           rate: formatClimbRate(o.climbKmPerDay ?? Number.NaN),
-          fill: GROUP_COLORS[o.group] ?? "var(--color-fg)",
+          fill: batchColor(o.group, cfg.groups),
         };
       });
-  }, [rows]);
+  }, [rows, group, includeExperimental, cfg.groups]);
+
+  const xDomain = useMemo(() => chartDayDomain(points.map((point) => point.days)), [points]);
 
   const rowIndex = Math.min(roving, Math.max(0, rows.length - 1));
 
@@ -114,7 +117,13 @@ export function ConstellationView({ lang, catalog }: { lang: Lang; catalog: Cata
       <h2 className="text-sm font-medium">{t.constellation.title}</h2>
       <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
         <Stat label={t.constellation.onOrbit} value={onOrbit.length} />
-        <Stat label={t.constellation.raised} value={raised.length} />
+        <Stat
+          label={t.constellation.raised}
+          value={raised.length}
+          detail={t.constellation.raisedBreakdown
+            .replaceAll("{production}", String(raisedSplit.production))
+            .replaceAll("{experimental}", String(raisedSplit.experimental))}
+        />
         <Stat label={t.constellation.climbing} value={climbing.length} />
         <Stat label={t.constellation.stuck} value={stuck.length} />
         <Stat label={t.constellation.pending} value={pending.length} />
@@ -135,6 +144,15 @@ export function ConstellationView({ lang, catalog }: { lang: Lang; catalog: Cata
             onChange={(e) => setShowReentered(e.target.checked)}
           />
           {t.constellation.showReentered}
+        </label>
+        <label className="flex items-center gap-2 text-sm text-muted">
+          <input
+            type="checkbox"
+            name="include-experimental"
+            checked={includeExperimental}
+            onChange={(e) => setIncludeExperimental(e.target.checked)}
+          />
+          {t.constellation.includeExperimental}
         </label>
         <label className="flex items-center gap-2 text-sm text-muted">
           {t.constellation.filterGroup}
@@ -158,8 +176,20 @@ export function ConstellationView({ lang, catalog }: { lang: Lang; catalog: Cata
       </div>
 
       <div className="rounded-[var(--radius-lg)] border border-border bg-surface p-3">
+        <ul className="mb-3 flex flex-wrap gap-x-3 gap-y-2" aria-label={t.constellation.legend}>
+          {batches.map((batch) => (
+            <li key={batch.id} className="flex items-center gap-1.5 text-xs text-muted">
+              <span
+                aria-hidden="true"
+                className="inline-block size-2.5 shrink-0 rounded-full"
+                style={{ background: batchColor(batch.id, cfg.groups) }}
+              />
+              {batch.label[lang]}
+            </li>
+          ))}
+        </ul>
         <div
-          className="h-[320px] w-full"
+          className="h-[280px] w-full sm:h-[320px]"
           tabIndex={0}
           role="group"
           aria-label={t.constellation.chart}
@@ -168,12 +198,13 @@ export function ConstellationView({ lang, catalog }: { lang: Lang; catalog: Cata
           }}
         >
           <ResponsiveContainer width="100%" height="100%">
-            <ScatterChart margin={{ top: 12, right: 12, bottom: 28, left: 8 }}>
+            <ScatterChart margin={{ top: 12, right: 12, bottom: 28, left: 28 }}>
               <CartesianGrid stroke="var(--color-border)" strokeDasharray="3 3" />
               <XAxis
                 type="number"
                 dataKey="days"
                 name="days"
+                domain={xDomain}
                 stroke="var(--color-muted)"
                 tick={{ fill: "var(--color-muted)", fontSize: 11 }}
                 label={{
@@ -188,6 +219,7 @@ export function ConstellationView({ lang, catalog }: { lang: Lang; catalog: Cata
                 type="number"
                 dataKey="alt"
                 name="alt"
+                width={88}
                 stroke="var(--color-muted)"
                 tick={{ fill: "var(--color-muted)", fontSize: 11 }}
                 domain={[180, 880]}
@@ -195,8 +227,10 @@ export function ConstellationView({ lang, catalog }: { lang: Lang; catalog: Cata
                   value: t.constellation.yAxis,
                   angle: -90,
                   position: "insideLeft",
+                  offset: 8,
                   fill: "var(--color-muted)",
                   fontSize: 11,
+                  style: { textAnchor: "middle" },
                 }}
               />
               <Tooltip
@@ -230,7 +264,8 @@ export function ConstellationView({ lang, catalog }: { lang: Lang; catalog: Cata
                     key={g.id}
                     name={g.label[lang]}
                     data={data}
-                    fill={GROUP_COLORS[g.id] ?? "var(--color-fg)"}
+                    fill={batchColor(g.id, cfg.groups)}
+                    isAnimationActive={false}
                     onClick={(d: { norad?: number }) => {
                       if (d?.norad) select(d.norad);
                     }}
@@ -392,11 +427,12 @@ export function ConstellationView({ lang, catalog }: { lang: Lang; catalog: Cata
   );
 }
 
-function Stat({ label, value }: { label: string; value: number }) {
+function Stat({ label, value, detail }: { label: string; value: number; detail?: string }) {
   return (
     <div className="rounded-[var(--radius-md)] border border-border bg-surface p-3">
       <p className="text-[11px] uppercase tracking-[0.12em] text-muted">{label}</p>
       <p className="mt-1 font-mono text-2xl tabular">{value}</p>
+      {detail ? <p className="mt-1 text-[11px] leading-snug text-muted">{detail}</p> : null}
     </div>
   );
 }
