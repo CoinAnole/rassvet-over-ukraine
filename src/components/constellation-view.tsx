@@ -198,7 +198,7 @@ export function ConstellationView({ lang, catalog }: { lang: Lang; catalog: Cata
           }}
         >
           <ResponsiveContainer width="100%" height="100%">
-            <ScatterChart margin={{ top: 12, right: 12, bottom: 28, left: 8 }}>
+            <ScatterChart margin={{ top: 12, right: 12, bottom: 28, left: 28 }}>
               <CartesianGrid stroke="var(--color-border)" strokeDasharray="3 3" />
               <XAxis
                 type="number"
@@ -219,6 +219,7 @@ export function ConstellationView({ lang, catalog }: { lang: Lang; catalog: Cata
                 type="number"
                 dataKey="alt"
                 name="alt"
+                width={88}
                 stroke="var(--color-muted)"
                 tick={{ fill: "var(--color-muted)", fontSize: 11 }}
                 domain={[180, 880]}
@@ -226,8 +227,10 @@ export function ConstellationView({ lang, catalog }: { lang: Lang; catalog: Cata
                   value: t.constellation.yAxis,
                   angle: -90,
                   position: "insideLeft",
+                  offset: 8,
                   fill: "var(--color-muted)",
                   fontSize: 11,
+                  style: { textAnchor: "middle" },
                 }}
               />
               <Tooltip
