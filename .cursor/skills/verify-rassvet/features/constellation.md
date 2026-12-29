@@ -1,10 +1,11 @@
 # Constellation
 
-Constellation counts catalogued objects and plots approximate altitude against days since launch. Reentered objects stay off the chart until the visitor asks to show them. The launch-group selector limits the chart and the table to one group.
+Constellation counts catalogued objects and plots approximate altitude against days since launch. The chart starts on production batches, with a legend from the launch-group config. Reentered objects stay off the chart until the visitor asks to show them. The launch-group selector limits the chart and the table to one group.
 
 ## Sub-features
 
-- `constellation-counts` shows on-orbit, raised, climbing, low-not-climbing, rate-pending, reentered, and launch-group counts.
+- `constellation-counts` shows on-orbit, raised, climbing, low-not-climbing, rate-pending, reentered, and launch-group counts. The raised tile also splits production and experimental.
+- `constellation-experimental` keeps experimental satellites off the default chart until `Include experimental satellites` is checked.
 - `constellation-show-reentered` keeps reentered rows off the table until the checkbox is checked.
 - `constellation-group` filters the chart and the table to one launch group.
 - `constellation-table` lists name, NORAD, status, altitude, rate, and element-set epoch for the visible rows. Each header is a button. The first click sorts ascending and the next click sorts descending. `aria-sort` is on the header cell. The table keeps catalog order until a header is used.
@@ -13,7 +14,7 @@ Constellation counts catalogued objects and plots approximate altitude against d
 
 - Choose `Constellation` in the Primary navigation.
 - Open `/constellation` directly.
-- Check `Show reentered satellites`, or choose a launch group in `Launch group`.
+- Check `Show reentered satellites` or `Include experimental satellites`, or choose a launch group in `Launch group`.
 
 ## Driving it with verify-rassvet
 

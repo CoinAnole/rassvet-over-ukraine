@@ -75,7 +75,7 @@ A new group id is invisible in the set picker until these closed lists include i
 - [ ] `parseSet` in `src/lib/view-state.ts`
 - [ ] `BATCH_FILTERS` in `src/lib/catalog/set-summary.ts`
 - [ ] `population.<id>` in `src/config/i18n/en.json`, `uk.json`, and `ru.json` (same wording as the group label)
-- [ ] `GROUP_COLORS` in `src/components/constellation-view.tsx` (otherwise the chart falls back to the default scatter color)
+- [ ] Confirm the new group is in `src/config/objects.json`. The Constellation legend and batch color cycle read that list, so a new batch appears without a separate color table.
 
 `unassigned` stays a holding group. Do not add it to the picker.
 
